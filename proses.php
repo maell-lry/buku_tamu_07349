@@ -1,33 +1,44 @@
 <?php
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    header("Location: index.php");
-    exit;
+ header("Allow: POST");
+ http_response_code(405);
+ exit("Gunakan form untuk mengirim data.");
 }
-$nama  = htmlspecialchars($_POST["nama"] ?? "", ENT_QUOTES, "UTF-8");
-$email = htmlspecialchars($_POST["email"] ?? "", ENT_QUOTES, "UTF-8");
-$pesan = htmlspecialchars($_POST["pesan"] ?? "", ENT_QUOTES, "UTF-8");
-?>
 
+$nama = $_POST["nama"] ?? "";
+$email = $_POST["email"] ?? "";
+$pesan = $_POST["pesan"] ?? "";
+
+if (!is_string($nama) || !is_string($email) ||
+ !is_string($pesan)) {
+ http_response_code(400);
+ exit("Semua isian harus berupa teks.");
+}
+
+$nama = trim($nama);
+$email = trim($email);
+$pesan = trim($pesan);
+?>
 <!doctype html>
 <html lang="id">
 <head>
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>Data Buku Tamu Terkirim</title>
+ <title>Respons Buku Tamu</title>
  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-
- <h1>Pesan Berhasil Dikirim</h1>
-
-    Nama: <?php echo $nama; ?><br>
-    Email:  <?php echo $email; ?><br>   
-    Pesan:  <?php echo $pesan; ?><br>
-
- <p style="margin-top: 24px;">
-   <a href="index.php">Kembali ke form</a>
- </p>
+ <h1>Data berhasil diterima</h1>
+ <p>Nama: <?= htmlspecialchars($nama,
+ ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></p>
+ <p>Email: <?= htmlspecialchars($email,
+ ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></p>
+ <h2>Pesan</h2>
+ <p class="pesan"><?= htmlspecialchars($pesan,
+ ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") ?></p>
+ <p>Data hanya ditampilkan, tidak disimpan permanen.</p>
+ <a href="index.php">Kembali ke form</a>
 </main>
 </body>
 </html>
